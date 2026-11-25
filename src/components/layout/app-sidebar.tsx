@@ -48,9 +48,9 @@ export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
                   <ClipboardList className="size-4" aria-hidden />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{COMPANY.appName}</span>
+                  <span className="truncate font-semibold">App Teflu</span>
                   <span className="truncate text-xs">
-                    {COMPANY.name} {COMPANY.plant}
+                    sistema gestión empresarial
                   </span>
                 </div>
               </Link>

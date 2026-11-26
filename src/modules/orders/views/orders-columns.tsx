@@ -33,8 +33,8 @@ export const orderColumns: ColumnDef<OrderRow>[] = [
     header: 'Folio',
     meta: { label: 'Folio' },
     cell: ({ row }) => (
-      <Link href={`/ordenes/${row.original.folio}`} className="font-semibold text-primary hover:underline">
-        {row.original.folio}
+      <Link href={`/ordenes/${String(row.original.folio).padStart(4, '0')}`} className="font-semibold text-primary hover:underline">
+        {String(row.original.folio).padStart(4, '0')}
       </Link>
     ),
   },

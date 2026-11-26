@@ -21,9 +21,9 @@ async function main(): Promise<void> {
   try {
     await pool.query(
       `create table if not exists schema_migrations (
-         name text primary key,
-         applied_at timestamptz not null default now()
-       )`,
+        name text primary key,
+        applied_at timestamptz not null default now()
+      )`,
     );
     const applied = new Set((await pool.query('select name from schema_migrations')).rows.map((r) => r.name as string));
 

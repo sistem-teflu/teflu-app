@@ -74,7 +74,7 @@ create table catalogs (
 -- ---------------------------------------------------------------------
 -- El folio continúa la numeración de tu libreta física (último folio físico conocido: 3757).
 -- Ajusta con:  select setval('work_order_folio_seq', <último folio usado>);
-create sequence work_order_folio_seq start with 3758;
+create sequence work_order_folio_seq start with 1;
 
 create table work_orders (
   folio          integer primary key default nextval('work_order_folio_seq'),

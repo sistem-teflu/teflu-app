@@ -57,7 +57,7 @@ export function PrintSheet({ order, copy, printedBy, printedAt }: PrintSheetProp
         <h1>ORDEN DE TRABAJO AJUSTE</h1>
         <div className="ps-folio">
           <span>FOLIO №</span>
-          <strong>{order.folio}</strong>
+          <strong>{String(order.folio).padStart(4, '0')}</strong>
         </div>
       </header>
 

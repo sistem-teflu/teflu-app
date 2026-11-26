@@ -25,7 +25,7 @@ export function OrderSheet({ order }: { order: WorkOrder }) {
         <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
           <div>
             <p className="text-xs font-medium text-muted-foreground">Folio</p>
-            <CardTitle className="text-2xl text-primary">№ {order.folio}</CardTitle>
+            <CardTitle className="text-2xl text-primary">№ {String(order.folio).padStart(4, '0')}</CardTitle>
           </div>
           <StatusBadge status={order.status} />
         </CardHeader>

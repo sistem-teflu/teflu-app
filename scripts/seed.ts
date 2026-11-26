@@ -12,10 +12,28 @@ neonConfig.webSocketConstructor = ws;
 /** Catálogos de ejemplo. [tipo, código, descripción, orden] */
 const CATALOGS: Array<[string, string, string, number]> = [
   ['proceso', 'Doblado', 'Doblado', 1],
-  ['turno', '1', 'Primer turno', 1],
-  ['turno', '2', 'Segundo turno', 2],
-  ['turno', '3', 'Tercer turno', 3],
-  ['maquina', 'D-228', 'Máquina D-228 (ejemplo)', 1],
+  ['proceso', 'Corte Laser', 'Laser', 2],
+  ['proceso', 'Bewo', 'Bewo', 3],
+  ['proceso', 'Barrenado', 'Barrenado', 4],
+
+  ['turno', '1', 'Dia', 1],
+  ['turno', '2', 'Tarde', 2],
+  ['turno', '3', 'Noche', 3],
+  ['maquina', 'BEWO', 'Maquina BEWO', 1],
+  ['maquina', 'CL-001', 'Maquina CL-001', 2],
+  ['maquina', 'CL-003', 'Maquina CL-003', 3],
+  ['maquina', 'CL-004', 'Maquina CL-004', 4],
+  ['maquina', 'CL-005', 'Maquina CL-005', 5],
+  ['maquina', 'CL-007', 'Maquina CL-007', 6],
+  ['maquina', 'CL-009', 'Maquina CL-009', 7],
+  ['maquina', 'CL-010', 'Maquina CL-010', 8],
+  ['maquina', 'D-228', 'Maquina D-228', 9],
+  ['maquina', 'D-229', 'Maquina D-229', 10],
+  ['maquina', 'D-232', 'Maquina D-232', 11],
+  ['maquina', 'D-233', 'Maquina D-233', 12],
+  ['maquina', 'D-236', 'Maquina D-236', 13],
+  ['maquina', 'CM-007', 'Maquina CM-007', 14],
+
 ];
 
 /** Punto de entrada del script. */
@@ -57,7 +75,7 @@ async function main(): Promise<void> {
     // El primer admin debe cambiar su contraseña en el primer inicio de sesión.
     await pool.query(
       `insert into users (email, name, password_hash, role, must_change_password)
-       values ($1, $2, $3, 'admin', true)`,
+        values ($1, $2, $3, 'admin', true)`,
       [email, name, await hashPassword(password)],
     );
     console.log(`✓ Administrador creado: ${email} (deberá cambiar su contraseña al entrar).`);

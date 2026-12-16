@@ -2,13 +2,14 @@ import { z } from 'zod';
 import { passwordSchema } from '@/lib/auth/password';
 import { ROLES } from '@/lib/auth/permissions';
 
-export const CATALOG_TYPES = ['maquina', 'proceso', 'turno'] as const;
+export const CATALOG_TYPES = ['maquina', 'proceso', 'turno', 'componente'] as const;
 export type CatalogType = (typeof CATALOG_TYPES)[number];
 
 export const CATALOG_TYPE_LABELS: Record<CatalogType, string> = {
   maquina: 'Máquinas',
   proceso: 'Procesos',
   turno: 'Turnos',
+  componente: 'Componentes',
 };
 
 const name = z.string().trim().min(2, 'Mínimo 2 caracteres.').max(120, 'Máximo 120 caracteres.');

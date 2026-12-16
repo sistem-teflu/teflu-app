@@ -15,6 +15,7 @@ import {
 const LABELS: Record<string, string> = {
   dashboard: 'Inicio',
   ordenes: 'Órdenes de ajuste',
+  produccion: 'Piezas por componente',
   admin: 'Administración',
   usuarios: 'Usuarios',
   catalogos: 'Catálogos',

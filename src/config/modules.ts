@@ -1,7 +1,7 @@
 import type { Permission } from '@/lib/auth/permissions';
 import { canAny } from '@/lib/auth/permissions';
 
-export type IconName = 'dashboard' | 'orders' | 'users' | 'catalogs';
+export type IconName = 'dashboard' | 'orders' | 'production' | 'users' | 'catalogs';
 
 export interface AppModule {
   key: string;
@@ -20,6 +20,14 @@ export const MODULES: readonly AppModule[] = [
     href: '/ordenes',
     icon: 'orders',
     anyOf: ['orders:read', 'orders:read_own'],
+    group: 'Operación',
+  },
+  {
+    key: 'production',
+    label: 'Piezas por componente',
+    href: '/produccion',
+    icon: 'production',
+    anyOf: ['production:read'],
     group: 'Operación',
   },
   { key: 'users', label: 'Usuarios', href: '/admin/usuarios', icon: 'users', anyOf: ['users:manage'], group: 'Administración' },

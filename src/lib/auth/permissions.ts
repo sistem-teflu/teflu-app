@@ -20,6 +20,10 @@ export const PERMISSIONS = [
   'orders:approve',
   'orders:cancel',
   'orders:print',
+  // --- Módulo: Piezas por turno ---
+  'production:read',
+  'production:create',
+  'production:delete',
   // --- Módulo: Administración ---
   'users:manage',
   'catalogs:manage',
@@ -36,8 +40,18 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'orders:approve',
     'orders:cancel',
     'orders:print',
+    'production:read',
+    'production:create',
+    'production:delete',
   ],
-  tecnico: ['orders:read', 'orders:create', 'orders:execute', 'orders:print'],
+  tecnico: [
+    'orders:read',
+    'orders:create',
+    'orders:execute',
+    'orders:print',
+    'production:read',
+    'production:create',
+  ],
   solicitante: ['orders:read_own', 'orders:create', 'orders:edit_request', 'orders:print'],
   consulta: ['orders:read', 'orders:print'],
 };

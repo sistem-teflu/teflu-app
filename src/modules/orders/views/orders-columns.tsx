@@ -8,10 +8,6 @@ import { formatDate } from '@/lib/datetime';
 import type { OrderStatus } from '../model/types';
 import { StatusBadge } from './status-badge';
 
-/**
- * Fila de la tabla de órdenes: solo datos simples (texto/números), porque viaja del servidor al
- * navegador. Las fechas llegan como texto ISO.
- */
 export interface OrderRow {
   folio: number;
   requestedAt: string;
@@ -22,18 +18,13 @@ export interface OrderRow {
   status: OrderStatus;
 }
 
-/**
- * Columnas de la tabla de órdenes (VISTA).
- * Para agregar una columna: añade un objeto aquí y el campo correspondiente en OrderRow
- * (y en el mapeo de src/app/(panel)/ordenes/page.tsx).
- */
 export const orderColumns: ColumnDef<OrderRow>[] = [
   {
     accessorKey: 'folio',
     header: 'Folio',
     meta: { label: 'Folio' },
     cell: ({ row }) => (
-      <Link href={`/ordenes/${String(row.original.folio).padStart(4, '0')}`} className="font-semibold text-primary hover:underline">
+      <Link href={`/ordenes/${row.original.folio}`} className="font-semibold text-primary hover:underline">
         {String(row.original.folio).padStart(4, '0')}
       </Link>
     ),

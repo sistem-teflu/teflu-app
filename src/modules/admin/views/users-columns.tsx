@@ -14,7 +14,6 @@ import { formatDateTime } from '@/lib/datetime';
 import { resetPasswordAction, updateUserAction } from '../controller/actions';
 import { RoleOptions } from './role-options';
 
-/** Fila de la tabla de usuarios (solo datos simples; las fechas llegan como texto ISO). */
 export interface UserTableRow {
   id: string;
   email: string;
@@ -24,11 +23,9 @@ export interface UserTableRow {
   mustChangePassword: boolean;
   locked: boolean;
   lastLoginAt: string | null;
-  /** true si es el usuario en sesión: no puede cambiarse su propio rol ni desactivarse. */
   isSelf: boolean;
 }
 
-/** Botones de la fila: editar usuario y restablecer contraseña (cada uno abre un modal). */
 function UserActions({ user }: { user: UserTableRow }) {
   return (
     <div className="flex justify-end gap-1">
@@ -60,7 +57,6 @@ function UserActions({ user }: { user: UserTableRow }) {
             </NativeSelect>
           </Field>
         </div>
-        {/* Los campos deshabilitados no se envían: se mandan ocultos para que el servidor reciba el valor actual. */}
         {user.isSelf && (
           <>
             <input type="hidden" name="role" value={user.role} />
@@ -82,15 +78,14 @@ function UserActions({ user }: { user: UserTableRow }) {
         submitLabel="Restablecer"
       >
         <input type="hidden" name="id" value={user.id} />
-        <Field label="Contraseña temporal" name="password" hint="De 4 a 6 caracteres.">
-          <Input id="password" name="password" type="text" autoComplete="off" required minLength={4} maxLength={6} />
+        <Field label="Contraseña temporal" name="password" hint="Mínimo 4 caracteres.">
+          <Input id="password" name="password" type="text" autoComplete="off" required minLength={4} maxLength={128} />
         </Field>
       </FormDialog>
     </div>
   );
 }
 
-/** Columnas de la tabla de usuarios (VISTA). */
 export const userColumns: ColumnDef<UserTableRow>[] = [
   {
     accessorKey: 'name',

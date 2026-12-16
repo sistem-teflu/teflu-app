@@ -12,22 +12,18 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 
-/** Nombre legible de cada segmento de la URL. Agrega aquí las rutas de los módulos nuevos. */
 const LABELS: Record<string, string> = {
   dashboard: 'Inicio',
   ordenes: 'Órdenes de ajuste',
   admin: 'Administración',
   usuarios: 'Usuarios',
   catalogos: 'Catálogos',
-  auditoria: 'Auditoría',
   perfil: 'Mi perfil',
   'sin-acceso': 'Sin acceso',
 };
 
-/** Rutas que existen solo como agrupador (no tienen página): se muestran sin enlace. */
 const NO_LINK = new Set(['/admin']);
 
-/** Migas de pan generadas a partir de la URL actual. */
 export function AppBreadcrumb() {
   const pathname = usePathname();
   const segments = pathname.split('/').filter(Boolean);

@@ -22,17 +22,11 @@ import { ICONS } from './icons';
 import { NavUser, type NavUserData } from './nav-user';
 
 interface AppSidebarProps {
-  /** Módulos que el rol actual puede ver (ya filtrados en el servidor). */
   modules: AppModule[];
   user: NavUserData;
-  /** Server Action de cierre de sesión (se pasa desde el layout del servidor). */
   logoutAction: () => Promise<void>;
 }
 
-/**
- * Barra lateral al estilo del bloque "sidebar-07" de shadcn: se colapsa a íconos en escritorio
- * y se convierte en un panel deslizable en móvil. El menú sale de src/config/modules.ts.
- */
 export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
   const pathname = usePathname();
   const groups = Array.from(new Set(modules.map((m) => m.group)));
@@ -48,10 +42,8 @@ export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
                   <ClipboardList className="size-4" aria-hidden />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">App Teflu</span>
-                  <span className="truncate text-xs">
-                    sistema gestión empresarial
-                  </span>
+                  <span className="truncate font-semibold">{COMPANY.name}</span>
+                  <span className="truncate text-xs">{COMPANY.appName}</span>
                 </div>
               </Link>
             </SidebarMenuButton>

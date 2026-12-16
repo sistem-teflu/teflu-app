@@ -2,11 +2,6 @@ import { z } from 'zod';
 import { passwordSchema } from '@/lib/auth/password';
 import { ROLES } from '@/lib/auth/permissions';
 
-// =====================================================================
-// MODELO (Administración) — validación de formularios de usuarios y catálogos.
-// =====================================================================
-
-/** Tipos de catálogo disponibles. Para agregar uno nuevo basta con añadirlo aquí (no requiere migración). */
 export const CATALOG_TYPES = ['maquina', 'proceso', 'turno'] as const;
 export type CatalogType = (typeof CATALOG_TYPES)[number];
 
@@ -45,18 +40,9 @@ export const createCatalogSchema = z.object({
   sort: z.coerce.number().int().min(0).max(9999).catch(0),
 });
 
-/** El código NO se puede cambiar (las órdenes históricas lo guardan como texto); solo descripción, orden y estado. */
 export const updateCatalogSchema = z.object({
   id: z.coerce.number().int().positive(),
   label: z.string().trim().min(1, 'La descripción es obligatoria.').max(120),
   sort: z.coerce.number().int().min(0).max(9999).catch(0),
   active: status,
-});
-
-/** Filtros de la bitácora global (vienen de la URL). */
-export const auditFiltersSchema = z.object({
-  entity: z.enum(['work_order', 'user', 'catalog', 'auth']).optional().catch(undefined),
-  q: z.string().trim().max(80).optional().catch(undefined),
-  page: z.coerce.number().int().min(1).max(100000).catch(1),
-  verify: z.string().optional(),
 });

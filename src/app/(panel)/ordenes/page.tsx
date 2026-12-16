@@ -4,11 +4,11 @@ import { DataTable } from '@/components/data-table/data-table';
 import { FormDialog } from '@/components/forms/form-dialog';
 import { NativeSelect } from '@/components/forms/native-select';
 import { PageHeader } from '@/components/layout/page-header';
-import { SubmitButton } from '@/components/forms/action-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { requirePermission } from '@/lib/auth/dal';
 import { can } from '@/lib/auth/permissions';
+import { detectShiftCode } from '@/lib/datetime';
 import { createOrderAction } from '@/modules/orders/controller/actions';
 import { listCatalog, listOrders } from '@/modules/orders/model/repository';
 import { listFiltersSchema } from '@/modules/orders/model/schema';
@@ -20,11 +20,6 @@ export const metadata: Metadata = { title: 'Órdenes de ajuste' };
 
 const PAGE_SIZE = 20;
 
-/**
- * Listado de órdenes: búsqueda y filtro por estatus (por URL, así se puede compartir o guardar en
- * favoritos) y tabla con paginación del servidor. Los roles "solo propias" únicamente ven lo que crearon.
- * "Nueva orden" abre un modal; con ?nueva=1 el modal se abre solo (lo usa el botón del Inicio).
- */
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requirePermission(['orders:read', 'orders:read_own']);
   const query = await searchParams;
@@ -45,8 +40,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     canCreate ? listCatalog('turno') : [],
   ]);
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const defaultTurno = canCreate ? detectShiftCode(turnos) : undefined;
 
-  // La tabla recibe solo datos simples (texto/números): las fechas viajan como ISO.
   const tableRows: OrderRow[] = rows.map((o) => ({
     folio: o.folio,
     requestedAt: o.requestedAt.toISOString(),
@@ -77,13 +72,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               submitLabel="Crear orden"
               size="lg"
             >
-              <RequestFields options={{ machines, procesos, turnos }} defaults={{ requesterName: user.name }} />
+              <RequestFields
+                options={{ machines, procesos, turnos }}
+                defaults={{ requesterName: user.name, turno: defaultTurno }}
+              />
             </FormDialog>
           ) : undefined
         }
       />
 
-      {/* Filtros: formulario GET (funciona sin JavaScript y deja los filtros en la URL). */}
       <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_200px_auto]" role="search">
         <Input name="q" defaultValue={filters.q} placeholder="Buscar folio, máquina, solicitante…" aria-label="Buscar" />
         <NativeSelect name="status" defaultValue={filters.status ?? ''} aria-label="Estatus">

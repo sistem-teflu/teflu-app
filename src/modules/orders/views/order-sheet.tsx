@@ -4,7 +4,6 @@ import { formatDate, formatDateTime, formatTime } from '@/lib/datetime';
 import type { WorkOrder } from '../model/types';
 import { StatusBadge } from './status-badge';
 
-/** Un dato "etiqueta: valor" de la ficha. */
 function Item({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
@@ -14,10 +13,6 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-/**
- * Ficha de solo lectura de la orden (equivale a leer la hoja física).
- * Es pura presentación: recibe la orden y la dibuja.
- */
 export function OrderSheet({ order }: { order: WorkOrder }) {
   return (
     <div className="space-y-4">
@@ -57,6 +52,8 @@ export function OrderSheet({ order }: { order: WorkOrder }) {
             <Item label="Responsable de ajuste">{order.responsibleName}</Item>
             <Item label="Hora de inicio">{formatDateTime(order.startedAt)}</Item>
             <Item label="Hora de término">{formatDateTime(order.finishedAt)}</Item>
+            <Item label="Piezas de scrap">{String(order.scrapQty)}</Item>
+            <Item label="Defecto de las piezas">{order.defectReason}</Item>
           </dl>
           <div className="mt-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Actividades</p>

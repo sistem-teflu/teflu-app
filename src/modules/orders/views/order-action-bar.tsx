@@ -20,7 +20,6 @@ import type { OrderAction } from '../model/workflow';
 import { PartsEditor } from './parts-editor';
 import { RequestFields, type CatalogOptions } from './request-fields';
 
-/** Campos ocultos que TODA acción necesita: qué orden y qué versión se estaba viendo (bloqueo optimista). */
 function OrderIdentity({ order }: { order: WorkOrder }) {
   return (
     <>
@@ -32,17 +31,11 @@ function OrderIdentity({ order }: { order: WorkOrder }) {
 
 interface OrderActionBarProps {
   order: WorkOrder;
-  /** Acciones permitidas para el usuario actual (calculadas en el servidor con workflow.allowedActions). */
   allowed: OrderAction[];
   catalogs: CatalogOptions;
   assignable: Array<{ id: string; name: string }>;
 }
 
-/**
- * Barra de acciones de la orden: un botón por cada acción que el usuario PUEDE hacer en el estado
- * actual, y cada botón abre su formulario en un modal. Aun así el servidor vuelve a validar todo
- * al enviarlo (la barra solo decide qué mostrar, no qué está permitido).
- */
 export function OrderActionBar({ order, allowed, catalogs, assignable }: OrderActionBarProps) {
   const has = (action: OrderAction) => allowed.includes(action);
   if (allowed.length === 0) return null;
@@ -104,6 +97,30 @@ export function OrderActionBar({ order, allowed, catalogs, assignable }: OrderAc
             </Field>
             <Field label="Hora de término" name="finishedAt">
               <Input id="finishedAt" name="finishedAt" type="datetime-local" defaultValue={toLocalInput(order.finishedAt)} />
+            </Field>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-[160px_1fr]">
+            <Field label="Piezas de scrap" name="scrapQty">
+              <Input
+                id="scrapQty"
+                name="scrapQty"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={1}
+                defaultValue={order.scrapQty || ''}
+                placeholder="0"
+              />
+            </Field>
+            <Field label="Defecto de las piezas" name="defectReason">
+              <Input
+                id="defectReason"
+                name="defectReason"
+                type="text"
+                maxLength={300}
+                defaultValue={order.defectReason ?? ''}
+                placeholder="Describe el defecto (si aplica)"
+              />
             </Field>
           </div>
           <PartsEditor initial={order.parts} />

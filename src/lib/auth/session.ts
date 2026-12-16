@@ -4,7 +4,6 @@ import { cookies, headers } from 'next/headers';
 import { db } from '@/lib/db';
 import { SESSION_ABSOLUTE_MS, SESSION_COOKIE, SESSION_IDLE_MS } from '@/lib/auth/constants';
 
-/** Usuario autenticado tal como lo ve el resto de la app. */
 export interface SessionUser {
   id: string;
   email: string;
@@ -13,21 +12,15 @@ export interface SessionUser {
   mustChangePassword: boolean;
 }
 
-/** SHA-256 del token: en la BD solo se guarda el hash, nunca el token real. */
 function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-/** Obtiene la IP del cliente desde las cabeceras del proxy (primer valor de x-forwarded-for). */
 export async function getClientIp(): Promise<string | null> {
   const h = await headers();
   return h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? h.get('x-real-ip') ?? null;
 }
 
-/**
- * Crea una sesión nueva para el usuario: genera un token aleatorio de 256 bits,
- * guarda su hash en la BD y entrega el token en una cookie httpOnly.
- */
 export async function createSession(userId: string): Promise<void> {
   const token = randomBytes(32).toString('base64url');
   const h = await headers();
@@ -44,21 +37,21 @@ export async function createSession(userId: string): Promise<void> {
     ],
   );
 
+  // Limpieza ocasional (~5% de los logins) de sesiones expiradas
+  if (Math.random() < 0.05) {
+    await db.query('delete from sessions where expires_at < now()').catch(() => undefined);
+  }
+
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
-    httpOnly: true, //   JavaScript del navegador no puede leerla (mitiga XSS)
+    httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax', //  mitiga CSRF
+    sameSite: 'lax',
     path: '/',
     maxAge: Math.floor(SESSION_ABSOLUTE_MS / 1000),
   });
 }
 
-/**
- * Lee la cookie y devuelve el usuario de la sesión vigente, o null si no hay sesión válida.
- * Valida: sesión existente, no caducada (inactividad y duración absoluta) y usuario activo.
- * Extiende la caducidad por inactividad (solo escribe en BD si ya pasó más de 10 min).
- */
 export async function readSession(): Promise<SessionUser | null> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
@@ -91,7 +84,6 @@ export async function readSession(): Promise<SessionUser | null> {
     return null;
   }
 
-  // Sesión deslizante: renueva la caducidad sin escribir en cada petición.
   if (now - row.lastSeenAt.getTime() > 10 * 60 * 1000) {
     await db.query('update sessions set last_seen_at = now(), expires_at = $2 where id = $1', [
       hashToken(token),
@@ -108,7 +100,6 @@ export async function readSession(): Promise<SessionUser | null> {
   };
 }
 
-/** Cierra la sesión actual: borra el registro en BD y la cookie. */
 export async function destroySession(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
@@ -116,10 +107,6 @@ export async function destroySession(): Promise<void> {
   jar.delete(SESSION_COOKIE);
 }
 
-/**
- * Cierra TODAS las sesiones de un usuario (opcionalmente excepto la actual).
- * Se usa al cambiar contraseña, desactivar o cambiar de rol a un usuario.
- */
 export async function destroyUserSessions(userId: string, exceptCurrent = false): Promise<void> {
   if (!exceptCurrent) {
     await db.query('delete from sessions where user_id = $1', [userId]);

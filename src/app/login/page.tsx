@@ -7,10 +7,6 @@ import { LoginForm } from './login-form';
 
 export const metadata: Metadata = { title: 'Iniciar sesión' };
 
-/**
- * Pantalla de inicio de sesión. Si el usuario ya tiene una sesión válida lo manda al panel
- * (esa comprobación se hace aquí, contra la BD, y no en el middleware).
- */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   if (await getCurrentUser()) redirect('/dashboard');
   const { next } = await searchParams;
@@ -20,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <Card className="w-full max-w-sm">
         <CardHeader className="items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/abx-teflu.png" alt={COMPANY.name} className="mb-1 h-9 w-auto" />
+          <img src={COMPANY.logo} alt={COMPANY.name} className="mb-1 h-9 w-auto" />
           <CardTitle className="pt-3 text-xl">BIENVENIDO</CardTitle>
           <CardDescription>Inicia sesión para continuar</CardDescription>
         </CardHeader>

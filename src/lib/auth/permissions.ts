@@ -54,6 +54,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'orders:print',
     'production:read',
     'production:create',
+    'reports:read',
   ],
   solicitante: ['orders:read_own', 'orders:create', 'orders:edit_request', 'orders:print'],
   consulta: ['orders:read', 'orders:print', 'reports:read'],

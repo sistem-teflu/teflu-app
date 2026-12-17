@@ -1,7 +1,14 @@
 import type { Permission } from '@/lib/auth/permissions';
 import { canAny } from '@/lib/auth/permissions';
 
-export type IconName = 'dashboard' | 'orders' | 'production' | 'users' | 'catalogs';
+export type IconName = 'dashboard' | 'orders' | 'production' | 'reports' | 'partNumbers' | 'users' | 'catalogs';
+
+export interface AppSubModule {
+  key: string;
+  label: string;
+  href: string;
+  anyOf: readonly Permission[];
+}
 
 export interface AppModule {
   key: string;
@@ -10,6 +17,7 @@ export interface AppModule {
   icon: IconName;
   anyOf: readonly Permission[];
   group: 'Operación' | 'Administración';
+  children?: readonly AppSubModule[];
 }
 
 export const MODULES: readonly AppModule[] = [
@@ -30,10 +38,41 @@ export const MODULES: readonly AppModule[] = [
     anyOf: ['production:read'],
     group: 'Operación',
   },
+  {
+    key: 'reports',
+    label: 'Reportes',
+    href: '/reportes',
+    icon: 'reports',
+    anyOf: ['reports:read'],
+    group: 'Operación',
+    children: [
+      {
+        key: 'reports-adjusters',
+        label: 'Ajustadores',
+        href: '/reportes/ajustadores',
+        anyOf: ['reports:read'],
+      },
+    ],
+  },
+  {
+    key: 'part-numbers',
+    label: 'Números de parte',
+    href: '/admin/numeros-de-parte',
+    icon: 'partNumbers',
+    anyOf: ['catalogs:manage'],
+    group: 'Administración',
+  },
   { key: 'users', label: 'Usuarios', href: '/admin/usuarios', icon: 'users', anyOf: ['users:manage'], group: 'Administración' },
   { key: 'catalogs', label: 'Catálogos', href: '/admin/catalogos', icon: 'catalogs', anyOf: ['catalogs:manage'], group: 'Administración' },
 ];
 
 export function visibleModules(role: string): AppModule[] {
-  return MODULES.filter((m) => m.anyOf.length === 0 || canAny(role, m.anyOf));
+  return MODULES.filter((m) => m.anyOf.length === 0 || canAny(role, m.anyOf)).map((m) =>
+    m.children
+      ? {
+          ...m,
+          children: m.children.filter((c) => c.anyOf.length === 0 || canAny(role, c.anyOf)),
+        }
+      : m,
+  );
 }

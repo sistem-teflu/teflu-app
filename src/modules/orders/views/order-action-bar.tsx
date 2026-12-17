@@ -213,6 +213,7 @@ export function OrderActionBar({ order, allowed, catalogs, assignable }: OrderAc
               machineCode: order.machineCode,
               proceso: order.proceso,
               turno: order.turno,
+              partNumber: order.partNumber,
               stopCause: order.stopCause,
               description: order.description,
             }}

@@ -1,10 +1,21 @@
-import { Boxes, ClipboardList, Database, LayoutDashboard, Users, type LucideIcon } from 'lucide-react';
+import {
+  BarChart3,
+  Boxes,
+  ClipboardList,
+  Database,
+  Layers,
+  LayoutDashboard,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import type { IconName } from '@/config/modules';
 
 export const ICONS: Record<IconName, LucideIcon> = {
   dashboard: LayoutDashboard,
   orders: ClipboardList,
   production: Boxes,
+  reports: BarChart3,
+  partNumbers: Layers,
   users: Users,
   catalogs: Database,
 };

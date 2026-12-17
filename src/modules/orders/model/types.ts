@@ -34,6 +34,7 @@ export interface WorkOrder {
   requestedAt: Date;
   machineCode: string;
   proceso: string;
+  partNumber: string | null;
   turno: string;
   stopCause: boolean;
   description: string;
@@ -62,6 +63,7 @@ export type OrderPatch = Partial<
     | 'requesterName'
     | 'machineCode'
     | 'proceso'
+    | 'partNumber'
     | 'turno'
     | 'stopCause'
     | 'description'

@@ -16,14 +16,17 @@ const LABELS: Record<string, string> = {
   dashboard: 'Inicio',
   ordenes: 'Órdenes de ajuste',
   produccion: 'Piezas por componente',
+  reportes: 'Reportes',
+  ajustadores: 'Ajustadores',
   admin: 'Administración',
+  'numeros-de-parte': 'Números de parte',
   usuarios: 'Usuarios',
   catalogos: 'Catálogos',
   perfil: 'Mi perfil',
   'sin-acceso': 'Sin acceso',
 };
 
-const NO_LINK = new Set(['/admin']);
+const NO_LINK = new Set(['/admin', '/reportes']);
 
 export function AppBreadcrumb() {
   const pathname = usePathname();

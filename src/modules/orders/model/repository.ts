@@ -6,7 +6,7 @@ import type { OrderPatch, OrderStatus, WorkOrder } from './types';
 const ORDER_COLUMNS = `
   folio, status,
   requester_name as "requesterName", requested_by as "requestedBy", requested_at as "requestedAt",
-  machine_code as "machineCode", proceso, turno, stop_cause as "stopCause", description,
+  machine_code as "machineCode", proceso, part_number as "partNumber", turno, stop_cause as "stopCause", description,
   responsible_id as "responsibleId", responsible_name as "responsibleName",
   started_at as "startedAt", finished_at as "finishedAt", activities, parts,
   scrap_qty as "scrapQty", defect_reason as "defectReason", signatures,
@@ -17,6 +17,7 @@ const UPDATABLE: Record<keyof OrderPatch, { column: string; json?: boolean }> = 
   requesterName: { column: 'requester_name' },
   machineCode: { column: 'machine_code' },
   proceso: { column: 'proceso' },
+  partNumber: { column: 'part_number' },
   turno: { column: 'turno' },
   stopCause: { column: 'stop_cause' },
   description: { column: 'description' },
@@ -94,6 +95,7 @@ export interface NewOrder {
   requestedBy: string;
   machineCode: string;
   proceso: string;
+  partNumber?: string | null;
   turno: string;
   stopCause: boolean;
   description: string;
@@ -101,10 +103,10 @@ export interface NewOrder {
 
 export async function insertOrder(client: Queryable, data: NewOrder): Promise<WorkOrder> {
   const rows = await client.query<WorkOrder>(
-    `insert into work_orders (requester_name, requested_by, machine_code, proceso, turno, stop_cause, description)
+    `insert into work_orders (requester_name, requested_by, machine_code, proceso, part_number, turno, stop_cause, description)
      values ($1, $2, $3, $4, $5, $6, $7)
      returning ${ORDER_COLUMNS}`,
-    [data.requesterName, data.requestedBy, data.machineCode, data.proceso, data.turno, data.stopCause, data.description],
+    [data.requesterName, data.requestedBy, data.machineCode, data.proceso, data.partNumber ?? null, data.turno, data.stopCause, data.description],
   );
   return rows[0]!;
 }

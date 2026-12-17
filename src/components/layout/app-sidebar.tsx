@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ClipboardList } from 'lucide-react';
+import { ChevronRight, ClipboardList } from 'lucide-react';
 import { COMPANY } from '@/config/company';
 import type { AppModule } from '@/config/modules';
 import {
@@ -16,6 +16,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
 } from '@/components/ui/sidebar';
 import { ICONS } from './icons';
@@ -30,6 +33,20 @@ interface AppSidebarProps {
 export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
   const pathname = usePathname();
   const groups = Array.from(new Set(modules.map((m) => m.group)));
+
+  const [openMenus, setOpenMenus] = React.useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    for (const m of modules) {
+      if (m.children?.length && (pathname === m.href || pathname.startsWith(`${m.href}/`))) {
+        initial[m.key] = true;
+      }
+    }
+    return initial;
+  });
+
+  const toggleMenu = (key: string) => {
+    setOpenMenus((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
     <Sidebar collapsible="icon">
@@ -61,6 +78,45 @@ export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
                 .map((m) => {
                   const Icon = ICONS[m.icon];
                   const active = pathname === m.href || pathname.startsWith(`${m.href}/`);
+
+                  if (m.children && m.children.length > 0) {
+                    const isOpen = !!openMenus[m.key];
+                    return (
+                      <SidebarMenuItem key={m.key}>
+                        <SidebarMenuButton
+                          tooltip={m.label}
+                          isActive={active}
+                          onClick={() => toggleMenu(m.key)}
+                          aria-expanded={isOpen}
+                        >
+                          <Icon aria-hidden />
+                          <span>{m.label}</span>
+                          <ChevronRight
+                            className={`ml-auto size-4 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
+                            aria-hidden
+                          />
+                        </SidebarMenuButton>
+                        {isOpen && (
+                          <SidebarMenuSub>
+                            {m.children.map((child) => {
+                              const childActive =
+                                pathname === child.href || pathname.startsWith(`${child.href}/`);
+                              return (
+                                <SidebarMenuSubItem key={child.key}>
+                                  <SidebarMenuSubButton asChild isActive={childActive}>
+                                    <Link href={child.href}>
+                                      <span>{child.label}</span>
+                                    </Link>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              );
+                            })}
+                          </SidebarMenuSub>
+                        )}
+                      </SidebarMenuItem>
+                    );
+                  }
+
                   return (
                     <SidebarMenuItem key={m.key}>
                       <SidebarMenuButton asChild tooltip={m.label} isActive={active}>

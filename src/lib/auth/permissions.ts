@@ -20,10 +20,12 @@ export const PERMISSIONS = [
   'orders:approve',
   'orders:cancel',
   'orders:print',
-  // --- Módulo: Piezas por turno ---
+  // --- Módulo: Piezas por componente ---
   'production:read',
   'production:create',
   'production:delete',
+  // --- Módulo: Reportes ---
+  'reports:read',
   // --- Módulo: Administración ---
   'users:manage',
   'catalogs:manage',
@@ -43,6 +45,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'production:read',
     'production:create',
     'production:delete',
+    'reports:read',
   ],
   tecnico: [
     'orders:read',
@@ -53,7 +56,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'production:create',
   ],
   solicitante: ['orders:read_own', 'orders:create', 'orders:edit_request', 'orders:print'],
-  consulta: ['orders:read', 'orders:print'],
+  consulta: ['orders:read', 'orders:print', 'reports:read'],
 };
 
 export function isRole(value: string): value is Role {

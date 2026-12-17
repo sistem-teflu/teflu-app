@@ -13,6 +13,7 @@ import type { WorkOrder } from '@/modules/orders/model/types';
 import { allowedActions } from '@/modules/orders/model/workflow';
 import { OrderActionBar } from '@/modules/orders/views/order-action-bar';
 import { OrderSheet } from '@/modules/orders/views/order-sheet';
+import { listActivePartNumberOptions } from '@/modules/part-numbers/model/repository';
 
 type Params = Promise<{ folio: string }>;
 
@@ -36,10 +37,11 @@ export default async function OrderDetailPage({ params }: { params: Params }) {
 
   const allowed = allowedActions(user, order);
   const needsCatalogs = allowed.includes('edit_request');
-  const [machines, procesos, turnos, assignable] = await Promise.all([
+  const [machines, procesos, turnos, partNumbers, assignable] = await Promise.all([
     needsCatalogs ? listCatalog('maquina') : [],
     needsCatalogs ? listCatalog('proceso') : [],
     needsCatalogs ? listCatalog('turno') : [],
+    needsCatalogs ? listActivePartNumberOptions() : [],
     allowed.includes('assign') ? listAssignableUsers() : [],
   ]);
 
@@ -69,7 +71,7 @@ export default async function OrderDetailPage({ params }: { params: Params }) {
         <OrderActionBar
           order={order}
           allowed={allowed}
-          catalogs={{ machines, procesos, turnos }}
+          catalogs={{ machines, procesos, turnos, partNumbers }}
           assignable={assignable}
         />
       </div>

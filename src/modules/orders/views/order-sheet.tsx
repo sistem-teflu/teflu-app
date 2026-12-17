@@ -29,6 +29,7 @@ export function OrderSheet({ order }: { order: WorkOrder }) {
             <Item label="Solicitante">{order.requesterName}</Item>
             <Item label="Código de máquina">{order.machineCode}</Item>
             <Item label="Proceso">{order.proceso}</Item>
+            <Item label="Número de parte">{order.partNumber}</Item>
             <Item label="Turno">{order.turno}</Item>
             <Item label="Fecha">{formatDate(order.requestedAt)}</Item>
             <Item label="Hora">{formatTime(order.requestedAt)}</Item>

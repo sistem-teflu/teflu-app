@@ -15,6 +15,7 @@ import { listFiltersSchema } from '@/modules/orders/model/schema';
 import { ORDER_STATUSES, STATUS_LABELS } from '@/modules/orders/model/types';
 import { orderColumns, type OrderRow } from '@/modules/orders/views/orders-columns';
 import { RequestFields } from '@/modules/orders/views/request-fields';
+import { listActivePartNumberOptions } from '@/modules/part-numbers/model/repository';
 
 export const metadata: Metadata = { title: 'Órdenes de ajuste' };
 
@@ -27,7 +28,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const seesAll = can(user.role, 'orders:read');
   const canCreate = can(user.role, 'orders:create');
 
-  const [{ rows, total }, machines, procesos, turnos] = await Promise.all([
+  const [{ rows, total }, machines, procesos, turnos, partNumbers] = await Promise.all([
     listOrders({
       q: filters.q || undefined,
       status: filters.status,
@@ -38,6 +39,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     canCreate ? listCatalog('maquina') : [],
     canCreate ? listCatalog('proceso') : [],
     canCreate ? listCatalog('turno') : [],
+    canCreate ? listActivePartNumberOptions() : [],
   ]);
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const defaultTurno = canCreate ? detectShiftCode(turnos) : undefined;
@@ -73,7 +75,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
               size="lg"
             >
               <RequestFields
-                options={{ machines, procesos, turnos }}
+                options={{ machines, procesos, turnos, partNumbers }}
                 defaults={{ requesterName: user.name, turno: defaultTurno }}
               />
             </FormDialog>

@@ -2,10 +2,12 @@ import { Field } from '@/components/forms/action-form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { CatalogField } from './catalog-field';
+import { PartNumberCombobox, type PartNumberOption } from './part-number-combobox';
 
 export interface CatalogOptions {
   machines: Array<{ code: string; label: string }>;
   procesos: Array<{ code: string; label: string }>;
+  partNumbers?: PartNumberOption[];
   turnos: Array<{ code: string; label: string }>;
 }
 
@@ -13,6 +15,7 @@ export interface RequestDefaults {
   requesterName?: string;
   machineCode?: string;
   proceso?: string;
+  partNumber?: string | null;
   turno?: string;
   stopCause?: boolean;
   description?: string;
@@ -31,6 +34,13 @@ export function RequestFields({ options, defaults = {} }: { options: CatalogOpti
         </Field>
         <CatalogField label="Código de la máquina" name="machineCode" options={options.machines} defaultValue={defaults.machineCode} />
         <CatalogField label="Proceso" name="proceso" options={options.procesos} defaultValue={defaults.proceso} />
+        <Field label="Número de parte" name="partNumber">
+          <PartNumberCombobox
+            name="partNumber"
+            options={options.partNumbers ?? []}
+            defaultValue={defaults?.partNumber ?? ''}
+          />
+        </Field>
         <CatalogField label="Turno" name="turno" options={options.turnos} defaultValue={defaults.turno} />
 
         <fieldset className="space-y-1.5">

@@ -26,6 +26,12 @@ export const requestSchema = z.object({
   requesterName: text('El nombre del solicitante', 2, 120),
   machineCode: text('El código de la máquina', 1, 40),
   proceso: text('El proceso', 1, 60),
+  partNumber: z
+  .string()
+  .trim()
+  .max(80)
+  .optional()
+  .transform((v) => (v ? v : null)),
   turno: text('El turno', 1, 20),
   stopCause: z.enum(['si', 'no'], { required_error: 'Indica si causa paro.' }).transform((v) => v === 'si'),
   description: text('La descripción', 5, 1000),

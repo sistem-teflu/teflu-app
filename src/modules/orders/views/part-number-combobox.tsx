@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 
 export interface PartNumberOption {
   partNumber: string;
-  customer: string;
+  customer: string | null;
 }
 
 interface PartNumberComboboxProps {
@@ -36,7 +36,9 @@ export function PartNumberCombobox({ name, options, defaultValue = '' }: PartNum
     const q = query.trim().toLowerCase();
     if (!q) return options;
     return options.filter(
-      (o) => o.partNumber.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q),
+      (o) =>
+        o.partNumber.toLowerCase().includes(q) ||
+        (o.customer ?? '').toLowerCase().includes(q),
     );
   }, [options, query]);
 
@@ -115,7 +117,9 @@ export function PartNumberCombobox({ name, options, defaultValue = '' }: PartNum
                 >
                   <div>
                     <span className="font-medium">{opt.partNumber}</span>
-                    <span className="ml-2 text-xs text-muted-foreground">{opt.customer}</span>
+                    {opt.customer && (
+                      <span className="ml-2 text-xs text-muted-foreground">{opt.customer}</span>
+                    )}
                   </div>
                   {isSelected && <Check className="h-4 w-4 text-primary" />}
                 </li>

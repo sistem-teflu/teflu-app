@@ -25,8 +25,8 @@ export async function listPartNumbers(options: { onlyActive?: boolean } = {}): P
 }
 
 /** Lista única de números de parte activos para los dropdowns. */
-export async function listActivePartNumberOptions(): Promise<Array<{ partNumber: string; customer: string }>> {
-  return db.query<{ partNumber: string; customer: string }>(
+export async function listActivePartNumberOptions(): Promise<Array<{ partNumber: string; customer: string | null }>> {
+  return db.query<{ partNumber: string; customer: string | null }>(
     `select distinct on (part_number) part_number as "partNumber", customer
        from part_numbers
       where active = true

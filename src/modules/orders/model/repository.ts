@@ -95,18 +95,27 @@ export interface NewOrder {
   requestedBy: string;
   machineCode: string;
   proceso: string;
-  partNumber?: string | null;
   turno: string;
+  partNumber?: string | null;
   stopCause: boolean;
   description: string;
 }
 
 export async function insertOrder(client: Queryable, data: NewOrder): Promise<WorkOrder> {
   const rows = await client.query<WorkOrder>(
-    `insert into work_orders (requester_name, requested_by, machine_code, proceso, part_number, turno, stop_cause, description)
-     values ($1, $2, $3, $4, $5, $6, $7)
+    `insert into work_orders (requester_name, requested_by, machine_code, proceso, turno, part_number, stop_cause, description)
+     values ($1, $2, $3, $4, $5, $6, $7, $8)
      returning ${ORDER_COLUMNS}`,
-    [data.requesterName, data.requestedBy, data.machineCode, data.proceso, data.partNumber ?? null, data.turno, data.stopCause, data.description],
+    [
+      data.requesterName,
+      data.requestedBy,
+      data.machineCode,
+      data.proceso,
+      data.turno,
+      data.partNumber ?? null,
+      data.stopCause,
+      data.description,
+    ],
   );
   return rows[0]!;
 }

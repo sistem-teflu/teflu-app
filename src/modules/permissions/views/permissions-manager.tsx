@@ -1,21 +1,19 @@
 'use client';
 
 import * as React from 'react';
-import { Lock, Shield, User } from 'lucide-react';
+import { Lock, Plus, Shield, Trash2, User } from 'lucide-react';
 import { NativeSelect } from '@/components/forms/native-select';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { PERMISSION_GROUPS, type Permission } from '@/lib/auth/permissions';
 import {
-  PERMISSION_GROUPS,
-  ROLE_LABELS,
-  ROLES,
-  type Permission,
-  type Role,
-} from '@/lib/auth/permissions';
-import {
+  createRoleAction,
+  deleteRoleAction,
   setUserPermissionAction,
   toggleRolePermissionAction,
 } from '../controller/actions';
-import type { UserPermissionEffect } from '../model/repository';
+import type { RoleRecord, UserPermissionEffect } from '../model/repository';
 
 interface UserItem {
   id: string;
@@ -25,28 +23,105 @@ interface UserItem {
 }
 
 interface PermissionsManagerProps {
+  initialRoles: RoleRecord[];
   initialRolePermissions: Record<string, Permission[]>;
   initialUserOverrides: Record<string, Record<string, 'allow' | 'deny'>>;
   users: UserItem[];
 }
 
+function slugifyRoleCode(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
+}
+
 export function PermissionsManager({
+  initialRoles,
   initialRolePermissions,
   initialUserOverrides,
   users,
 }: PermissionsManagerProps) {
   const [tab, setTab] = React.useState<'roles' | 'users'>('roles');
-  const [selectedRole, setSelectedRole] = React.useState<Role>('supervisor');
+  const [roles, setRoles] = React.useState<RoleRecord[]>(initialRoles);
+  const [selectedRole, setSelectedRole] = React.useState<string>(
+    initialRoles.find((r) => r.code !== 'admin')?.code ?? initialRoles[0]?.code ?? 'admin',
+  );
   const [selectedUserId, setSelectedUserId] = React.useState<string>(users[0]?.id ?? '');
   const [roleMap, setRoleMap] = React.useState(initialRolePermissions);
   const [userMap, setUserMap] = React.useState(initialUserOverrides);
   const [savingKey, setSavingKey] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
+  // Estado del formulario para crear rol
+  const [showCreate, setShowCreate] = React.useState(false);
+  const [newLabel, setNewLabel] = React.useState('');
+  const [newCode, setNewCode] = React.useState('');
+  const [newDescription, setNewDescription] = React.useState('');
+  const [creating, setCreating] = React.useState(false);
+
+  const selectedRoleObj = roles.find((r) => r.code === selectedRole);
   const selectedUser = users.find((u) => u.id === selectedUserId);
+  const roleLabelByCode = React.useMemo(
+    () => Object.fromEntries(roles.map((r) => [r.code, r.label])),
+    [roles],
+  );
 
   const hasRolePerm = (role: string, perm: Permission) =>
     role === 'admin' || (roleMap[role] ?? []).includes(perm);
+
+  const handleCreateRole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const code = newCode || slugifyRoleCode(newLabel);
+    if (!newLabel.trim() || !code) {
+      setError('Escribe un nombre válido para el rol.');
+      return;
+    }
+
+    setCreating(true);
+    try {
+      await createRoleAction({
+        label: newLabel.trim(),
+        code,
+        description: newDescription.trim() || undefined,
+      });
+      const created: RoleRecord = {
+        code,
+        label: newLabel.trim(),
+        description: newDescription.trim() || null,
+        isSystem: false,
+        userCount: 0,
+      };
+      setRoles((prev) => [...prev, created]);
+      setRoleMap((prev) => ({ ...prev, [code]: [] }));
+      setSelectedRole(code);
+      setNewLabel('');
+      setNewCode('');
+      setNewDescription('');
+      setShowCreate(false);
+    } catch (err) {
+      setError((err as Error).message || 'No se pudo crear el rol.');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleDeleteRole = async () => {
+    if (!selectedRoleObj || selectedRoleObj.isSystem) return;
+    setError(null);
+    try {
+      await deleteRoleAction(selectedRoleObj.code);
+      const remaining = roles.filter((r) => r.code !== selectedRoleObj.code);
+      setRoles(remaining);
+      setSelectedRole(remaining.find((r) => r.code !== 'admin')?.code ?? remaining[0]?.code ?? 'admin');
+    } catch (err) {
+      setError((err as Error).message || 'No se pudo eliminar el rol.');
+    }
+  };
 
   const handleRoleToggle = async (permission: Permission, enabled: boolean) => {
     if (selectedRole === 'admin') return;
@@ -92,48 +167,135 @@ export function PermissionsManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2 border-b pb-3">
-        <button
-          type="button"
-          onClick={() => setTab('roles')}
-          className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-            tab === 'roles' ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80'
-          }`}
-        >
-          <Shield className="h-4 w-4" /> Por rol
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('users')}
-          className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-            tab === 'users' ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80'
-          }`}
-        >
-          <User className="h-4 w-4" /> Por usuario
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setTab('roles')}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              tab === 'roles' ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80'
+            }`}
+          >
+            <Shield className="h-4 w-4" /> Por rol
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('users')}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+              tab === 'users' ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80'
+            }`}
+          >
+            <User className="h-4 w-4" /> Por usuario
+          </button>
+        </div>
+
+        {tab === 'roles' && (
+          <Button type="button" size="sm" onClick={() => setShowCreate((v) => !v)}>
+            <Plus className="h-4 w-4" /> {showCreate ? 'Cancelar' : 'Nuevo rol'}
+          </Button>
+        )}
       </div>
 
       {error && (
         <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>
       )}
 
+      {tab === 'roles' && showCreate && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Crear nuevo rol</CardTitle>
+            <CardDescription>Después de crearlo podrás activar o desactivar sus permisos abajo.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleCreateRole} className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="new-role-label" className="mb-1 block text-xs font-medium">
+                  Nombre visible
+                </label>
+                <Input
+                  id="new-role-label"
+                  placeholder="Ej. Calidad"
+                  value={newLabel}
+                  onChange={(e) => {
+                    setNewLabel(e.target.value);
+                    setNewCode(slugifyRoleCode(e.target.value));
+                  }}
+                  required
+                  maxLength={60}
+                />
+              </div>
+              <div>
+                <label htmlFor="new-role-code" className="mb-1 block text-xs font-medium">
+                  Código interno
+                </label>
+                <Input
+                  id="new-role-code"
+                  placeholder="ej. calidad"
+                  value={newCode}
+                  onChange={(e) => setNewCode(slugifyRoleCode(e.target.value))}
+                  required
+                  maxLength={40}
+                />
+              </div>
+              <div>
+                <label htmlFor="new-role-desc" className="mb-1 block text-xs font-medium">
+                  Descripción (opcional)
+                </label>
+                <Input
+                  id="new-role-desc"
+                  placeholder="Breve descripción del rol"
+                  value={newDescription}
+                  onChange={(e) => setNewDescription(e.target.value)}
+                  maxLength={160}
+                />
+              </div>
+              <div className="sm:col-span-3 flex justify-end">
+                <Button type="submit" disabled={creating}>
+                  {creating ? 'Creando…' : 'Crear rol'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
       {tab === 'roles' ? (
         <div className="space-y-4">
-          <div className="max-w-sm">
-            <label htmlFor="role-select" className="mb-1.5 block text-sm font-medium">
-              Selecciona un rol
-            </label>
-            <NativeSelect
-              id="role-select"
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value as Role)}
-            >
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {ROLE_LABELS[r]}
-                </option>
-              ))}
-            </NativeSelect>
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="w-full max-w-sm">
+              <label htmlFor="role-select" className="mb-1.5 block text-sm font-medium">
+                Selecciona un rol
+              </label>
+              <NativeSelect
+                id="role-select"
+                value={selectedRole}
+                onChange={(e) => setSelectedRole(e.target.value)}
+              >
+                {roles.map((r) => (
+                  <option key={r.code} value={r.code}>
+                    {r.label} ({r.code})
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+
+            {selectedRoleObj && !selectedRoleObj.isSystem && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                disabled={selectedRoleObj.userCount > 0}
+                title={
+                  selectedRoleObj.userCount > 0
+                    ? `Tiene ${selectedRoleObj.userCount} usuario(s) asignado(s)`
+                    : 'Eliminar rol personalizado'
+                }
+                onClick={handleDeleteRole}
+              >
+                <Trash2 className="h-4 w-4" /> Eliminar rol
+              </Button>
+            )}
           </div>
 
           {selectedRole === 'admin' && (
@@ -197,7 +359,7 @@ export function PermissionsManager({
             >
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
-                  {u.name} — {ROLE_LABELS[u.role as Role] ?? u.role}
+                  {u.name} — {roleLabelByCode[u.role] ?? u.role}
                 </option>
               ))}
             </NativeSelect>
@@ -221,7 +383,8 @@ export function PermissionsManager({
                   <CardContent className="divide-y">
                     {group.items.map((item) => {
                       const fromRole = hasRolePerm(selectedUser.role, item.key);
-                      const override: UserPermissionEffect = (userMap[selectedUser.id]?.[item.key] as UserPermissionEffect | undefined) ?? 'inherit';
+                      const override: UserPermissionEffect =
+                        (userMap[selectedUser.id]?.[item.key] as UserPermissionEffect | undefined) ?? 'inherit';
                       const effective = override === 'inherit' ? fromRole : override === 'allow';
                       const disabled =
                         selectedUser.role === 'admin' ||

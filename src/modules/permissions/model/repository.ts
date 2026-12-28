@@ -49,9 +49,62 @@ export async function setUserPermission(
   } else {
     await db.query(
       `insert into user_permissions (user_id, permission, effect)
-       values ($1, $2, $3)
-       on conflict (user_id, permission) do update set effect = excluded.effect`,
+        values ($1, $2, $3)
+        on conflict (user_id, permission) do update set effect = excluded.effect`,
       [userId, permission, effect],
     );
   }
+}
+export interface RoleRecord {
+  code: string;
+  label: string;
+  description: string | null;
+  isSystem: boolean;
+  userCount: number;
+}
+
+export async function listRoles(): Promise<RoleRecord[]> {
+  return db.query<RoleRecord>(
+    `select r.code,
+            r.label,
+            r.description,
+            r.is_system as "isSystem",
+            count(u.id)::int as "userCount"
+        from roles r
+        left join users u on u.role = r.code
+      group by r.code, r.label, r.description, r.is_system, r.created_at
+      order by r.is_system desc, r.created_at asc, r.label asc`,
+  );
+}
+
+export async function createRole(input: {
+  code: string;
+  label: string;
+  description?: string | null;
+}): Promise<void> {
+  await db.query(
+    `insert into roles (code, label, description, is_system)
+      values ($1, $2, $3, false)`,
+    [input.code, input.label, input.description ?? null],
+  );
+}
+
+export async function deleteRole(code: string): Promise<void> {
+  const rows = await db.query<{ isSystem: boolean; userCount: number }>(
+    `select r.is_system as "isSystem", count(u.id)::int as "userCount"
+        from roles r
+        left join users u on u.role = r.code
+      where r.code = $1
+      group by r.code, r.is_system`,
+    [code],
+  );
+  const role = rows[0];
+  if (!role) return;
+  if (role.isSystem) {
+    throw new Error('No se pueden eliminar los roles base del sistema.');
+  }
+  if (role.userCount > 0) {
+    throw new Error(`No se puede eliminar: hay ${role.userCount} usuario(s) asignado(s) a este rol.`);
+  }
+  await db.query('delete from roles where code = $1', [code]);
 }

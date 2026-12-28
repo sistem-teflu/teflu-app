@@ -5,6 +5,7 @@ import {
   Database,
   Layers,
   LayoutDashboard,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -18,4 +19,5 @@ export const ICONS: Record<IconName, LucideIcon> = {
   partNumbers: Layers,
   users: Users,
   catalogs: Database,
+  permissions: ShieldCheck,
 };

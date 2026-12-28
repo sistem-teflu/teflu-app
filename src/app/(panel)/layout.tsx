@@ -21,7 +21,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <SidebarProvider>
       <AppSidebar
-        modules={visibleModules(user.role)}
+        modules={visibleModules(user.role, user.permissions)}
         user={{ name: user.name, email: user.email, roleLabel }}
         logoutAction={logoutAction}
       />

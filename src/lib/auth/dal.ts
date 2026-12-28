@@ -27,7 +27,7 @@ export async function requireUser(options: { allowPasswordChange?: boolean } = {
 export async function requirePermission(permission: Permission | readonly Permission[]): Promise<SessionUser> {
   const user = await requireUser();
   const list = Array.isArray(permission) ? permission : [permission];
-  if (!list.some((p) => can(user.role, p as Permission))) redirect('/sin-acceso');
+  if (!list.some((p) => can(user.role, p as Permission, user.permissions))) redirect('/sin-acceso');
   return user;
 }
 
@@ -42,7 +42,7 @@ export async function requireActor(permission?: Permission | readonly Permission
   if (user.mustChangePassword) throw new AppError('forbidden', 'Debes cambiar tu contraseña antes de continuar.');
   if (permission) {
     const list = Array.isArray(permission) ? permission : [permission];
-    if (!list.some((p) => can(user.role, p as Permission))) {
+    if (!list.some((p) => can(user.role, p as Permission, user.permissions))) {
       throw new AppError('forbidden', 'No tienes permiso para realizar esta acción.');
     }
   }

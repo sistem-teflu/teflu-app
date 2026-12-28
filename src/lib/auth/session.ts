@@ -3,6 +3,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
 import { db } from '@/lib/db';
 import { SESSION_ABSOLUTE_MS, SESSION_COOKIE, SESSION_IDLE_MS } from '@/lib/auth/constants';
+import type { Permission } from './permissions';
+import { getEffectivePermissions } from './permissions-server';
 
 export interface SessionUser {
   id: string;
@@ -10,6 +12,7 @@ export interface SessionUser {
   name: string;
   role: string;
   mustChangePassword: boolean;
+  permissions: Permission[];
 }
 
 function hashToken(token: string): string {
@@ -90,13 +93,14 @@ export async function readSession(): Promise<SessionUser | null> {
       new Date(Math.min(now + SESSION_IDLE_MS, absoluteLimit)),
     ]);
   }
-
+  const permissions = await getEffectivePermissions(row.id, row.role);
   return {
     id: row.id,
     email: row.email,
     name: row.name,
     role: row.role,
     mustChangePassword: row.mustChangePassword,
+    permissions,
   };
 }
 

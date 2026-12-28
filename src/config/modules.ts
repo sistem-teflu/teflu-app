@@ -1,7 +1,7 @@
 import type { Permission } from '@/lib/auth/permissions';
 import { canAny } from '@/lib/auth/permissions';
 
-export type IconName = 'dashboard' | 'orders' | 'production' | 'reports' | 'partNumbers' | 'users' | 'catalogs';
+export type IconName = 'dashboard' | 'orders' | 'production' | 'reports' | 'partNumbers' | 'users' | 'catalogs' | 'permissions';
 
 export interface AppSubModule {
   key: string;
@@ -63,16 +63,21 @@ export const MODULES: readonly AppModule[] = [
     group: 'Administración',
   },
   { key: 'users', label: 'Usuarios', href: '/admin/usuarios', icon: 'users', anyOf: ['users:manage'], group: 'Administración' },
+  {
+    key: 'permissions',
+    label: 'Permisos',
+    href: '/admin/permisos',
+    icon: 'permissions',
+    anyOf: ['permissions:manage'],
+    group: 'Administración',
+  },
   { key: 'catalogs', label: 'Catálogos', href: '/admin/catalogos', icon: 'catalogs', anyOf: ['catalogs:manage'], group: 'Administración' },
 ];
 
-export function visibleModules(role: string): AppModule[] {
-  return MODULES.filter((m) => m.anyOf.length === 0 || canAny(role, m.anyOf)).map((m) =>
+export function visibleModules(role: string, permissions?: readonly Permission[]): AppModule[] {
+  return MODULES.filter((m) => m.anyOf.length === 0 || canAny(role, m.anyOf, permissions)).map((m) =>
     m.children
-      ? {
-          ...m,
-          children: m.children.filter((c) => c.anyOf.length === 0 || canAny(role, c.anyOf)),
-        }
+      ? { ...m, children: m.children.filter((c) => c.anyOf.length === 0 || canAny(role, c.anyOf, permissions)) }
       : m,
   );
 }

@@ -52,6 +52,12 @@ export const MODULES: readonly AppModule[] = [
         href: '/reportes/ajustadores',
         anyOf: ['reports:read'],
       },
+      {
+        key: 'reports-toolings',
+        label: 'Herramentales',
+        href: '/reportes/herramentales',
+        anyOf: ['reports:read'],
+      },
     ],
   },
   {
@@ -72,6 +78,14 @@ export const MODULES: readonly AppModule[] = [
     group: 'Administración',
   },
   { key: 'catalogs', label: 'Catálogos', href: '/admin/catalogos', icon: 'catalogs', anyOf: ['catalogs:manage'], group: 'Administración' },
+  {
+    key: 'toolings',
+    label: 'Herramentales',
+    href: '/admin/herramentales',
+    icon: 'catalogs',
+    anyOf: ['catalogs:manage'],
+    group: 'Administración',
+  },
 ];
 
 export function visibleModules(role: string, permissions?: readonly Permission[]): AppModule[] {

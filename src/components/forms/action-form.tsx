@@ -7,6 +7,7 @@ import type { ActionState } from '@/lib/action';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 type ButtonProps = React.ComponentProps<typeof Button>;
 
@@ -33,14 +34,21 @@ interface ActionFormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>
 
 /** Formulario conectado a una Server Action. */
 export function ActionForm({ action, children, className, hideMessage, onSuccess, ...props }: ActionFormProps) {
+  const router = useRouter();
   const [state, formAction] = React.useActionState(action, null);
 
   // Guardamos el callback en una ref para no re-ejecutar el efecto si el padre cambia la función.
   const onSuccessRef = React.useRef(onSuccess);
   onSuccessRef.current = onSuccess;
   React.useEffect(() => {
-    if (state?.ok) onSuccessRef.current?.();
-  }, [state]);
+    if (!state?.ok) return;
+    onSuccessRef.current?.();
+    if (state.redirectTo) {
+      router.push(state.redirectTo);
+    } else {
+      router.refresh();
+    }
+  }, [state, router]);
 
   return (
     <FormStateContext.Provider value={state}>

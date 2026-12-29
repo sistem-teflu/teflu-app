@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { AlertTriangle } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { requirePermission } from '@/lib/auth/dal';
@@ -9,6 +8,8 @@ import {
   getThicknessStatus,
 } from '@/modules/production/model/components';
 import { getToolingLifeReport } from '@/modules/reports/model/tooling-report';
+import { AlertTriangle, Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = { title: 'Reporte de herramentales' };
 
@@ -29,7 +30,13 @@ export default async function ToolingReportPage() {
         title="Vida útil por herramental"
         description={`Piezas acumuladas desde el último cambio y alertas de espesor (límite ${THICKNESS_LIMIT_MM} mm).`}
       />
-
+      <div className="mb-4 flex justify-end">
+        <Button asChild variant="outline" size="sm">
+          <a href="/api/reportes/herramentales/export" download>
+            <Download className="h-4 w-4" /> Exportar a Excel
+          </a>
+        </Button>
+      </div>
       {grouped.size === 0 ? (
         <Card>
           <CardContent className="py-8 text-center text-sm text-muted-foreground">

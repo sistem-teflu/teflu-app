@@ -42,7 +42,7 @@ export default async function ToolingReportPage() {
             <Card key={id}>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">
-                  {group.code} — {group.name}
+                  {group.code === group.name ? group.code : `${group.code} — ${group.name}`}
                 </CardTitle>
               </CardHeader>
               <CardContent className="overflow-x-auto">

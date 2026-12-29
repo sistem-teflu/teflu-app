@@ -21,7 +21,7 @@ export async function getToolingLifeReport(toolingId?: number): Promise<ToolingL
 
   return db.query<ToolingLifeRow>(
     `with events as (
-       select tp.tooling_id,
+      select tp.tooling_id,
               i.component,
               c.pieces,
               i.had_change,
@@ -29,20 +29,23 @@ export async function getToolingLifeReport(toolingId?: number): Promise<ToolingL
               c.created_at,
               max(case when i.had_change then c.created_at end)
                 over (partition by tp.tooling_id, i.component) as last_change_at
-         from component_capture_items i
-         join component_captures c on c.id = i.capture_id
-         join tooling_part_numbers tp on tp.part_number = c.part_number
-     ),
-     latest_thickness as (
-       select distinct on (tooling_id, component)
+        from component_capture_items i
+        join component_captures c on c.id = i.capture_id
+        join tooling_part_numbers tp on tp.part_number = c.part_number
+        join toolings t_match
+          on t_match.id = tp.tooling_id
+        and split_part(upper(t_match.code), '-', 1) = replace(upper(c.machine_code), '-', '')
+    ),
+    latest_thickness as (
+      select distinct on (tooling_id, component)
               tooling_id,
               component,
               thickness_mm::float8 as latest_thickness_mm
-         from events
+        from events
         where thickness_mm is not null
         order by tooling_id, component, created_at desc
-     )
-     select t.id as "toolingId",
+    )
+    select t.id as "toolingId",
             t.code as "toolingCode",
             t.name as "toolingName",
             e.component,

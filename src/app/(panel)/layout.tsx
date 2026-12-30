@@ -6,6 +6,7 @@ import { visibleModules } from '@/config/modules';
 import { logoutAction } from '@/lib/auth/actions';
 import { requireUser } from '@/lib/auth/dal';
 import { isRole, ROLE_LABELS } from '@/lib/auth/permissions';
+import { db } from '@/lib/db';
 
 /**
  * Layout de TODO el panel (estructura del bloque "sidebar-07" de shadcn).
@@ -17,12 +18,21 @@ import { isRole, ROLE_LABELS } from '@/lib/auth/permissions';
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser({ allowPasswordChange: true });
   const roleLabel = isRole(user.role) ? ROLE_LABELS[user.role] : user.role;
+  const [row] = await db.query<{ avatarUrl: string | null }>(
+      'select avatar_url as "avatarUrl" from users where id = $1',
+      [user.id],
+    );
 
   return (
     <SidebarProvider>
       <AppSidebar
         modules={visibleModules(user.role, user.permissions)}
-        user={{ name: user.name, email: user.email, roleLabel }}
+        user={{
+          name: user.name,
+          email: user.email,
+          roleLabel,
+          avatarUrl: row?.avatarUrl ?? null,
+        }}
         logoutAction={logoutAction}
       />
       <SidebarInset className="min-w-0 overflow-x-hidden">

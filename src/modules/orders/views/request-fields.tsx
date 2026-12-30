@@ -1,11 +1,15 @@
+'use client';
+
+import * as React from 'react';
 import { Field } from '@/components/forms/action-form';
+import { NativeSelect } from '@/components/forms/native-select';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { CatalogField } from './catalog-field';
 import { PartNumberCombobox, type PartNumberOption } from './part-number-combobox';
 
 export interface CatalogOptions {
-  machines: Array<{ code: string; label: string }>;
+  machines: Array<{ code: string; label: string; processCode?: string | null }>;
   procesos: Array<{ code: string; label: string }>;
   partNumbers?: PartNumberOption[];
   turnos: Array<{ code: string; label: string }>;
@@ -26,14 +30,64 @@ export interface RequestDefaults {
  * y al editarla, así cualquier campo nuevo se agrega en un solo lugar.
  */
 export function RequestFields({ options, defaults = {} }: { options: CatalogOptions; defaults?: RequestDefaults }) {
+  const [machineCode, setMachineCode] = React.useState(defaults.machineCode ?? '');
+  const [proceso, setProceso] = React.useState(defaults.proceso ?? '');
+
+  const handleMachineChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selectedCode = e.target.value;
+    setMachineCode(selectedCode);
+
+    const machine = options.machines.find((m) => m.code === selectedCode);
+    if (machine?.processCode) {
+      // Busca coincidencia por código (sin importar mayúsculas/minúsculas)
+      const matched = options.procesos.find(
+        (p) => p.code.toLowerCase() === machine.processCode?.toLowerCase(),
+      );
+      setProceso(matched ? matched.code : machine.processCode);
+    }
+  };
+
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nombre del solicitante" name="requesterName" className="sm:col-span-2">
           <Input id="requesterName" name="requesterName" defaultValue={defaults.requesterName} required maxLength={120} />
         </Field>
-        <CatalogField label="Código de la máquina" name="machineCode" options={options.machines} defaultValue={defaults.machineCode} />
-        <CatalogField label="Proceso" name="proceso" options={options.procesos} defaultValue={defaults.proceso} />
+
+        <Field label="Máquina" name="machineCode">
+          <NativeSelect
+            id="machineCode"
+            name="machineCode"
+            value={machineCode}
+            onChange={handleMachineChange}
+            required
+          >
+            <option value="">Selecciona una máquina</option>
+            {options.machines.map((m) => (
+              <option key={m.code} value={m.code}>
+                {m.code}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+
+        <Field label="Proceso" name="proceso">
+          <NativeSelect
+            id="proceso"
+            name="proceso"
+            value={proceso}
+            onChange={(e) => setProceso(e.target.value)}
+            required
+          >
+            <option value="">Selecciona un proceso</option>
+            {options.procesos.map((p) => (
+              <option key={p.code} value={p.code}>
+                {p.label}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
+
         <Field label="Número de parte" name="partNumber">
           <PartNumberCombobox
             name="partNumber"
@@ -41,7 +95,22 @@ export function RequestFields({ options, defaults = {} }: { options: CatalogOpti
             defaultValue={defaults?.partNumber ?? ''}
           />
         </Field>
-        <CatalogField label="Turno" name="turno" options={options.turnos} defaultValue={defaults.turno} />
+        
+        <Field label="Turno" name="turno">
+          <NativeSelect
+            id="turno"
+            name="turno"
+            defaultValue={defaults.turno ?? ''}
+            required
+          >
+            <option value="">Selecciona un turno</option>
+            {options.turnos.map((t) => (
+              <option key={t.code} value={t.code}>
+                {t.label}
+              </option>
+            ))}
+          </NativeSelect>
+        </Field>
 
         <fieldset className="space-y-1.5">
           <legend className="text-sm font-medium leading-none">¿Causa paro?</legend>

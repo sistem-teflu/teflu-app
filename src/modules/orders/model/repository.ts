@@ -161,8 +161,12 @@ export async function listAssignableUsers(): Promise<Array<{ id: string; name: s
 }
 
 export async function listCatalog(type: string): Promise<Array<{ code: string; label: string }>> {
-  return db.query<{ code: string; label: string }>(
-    `select code, label from catalogs where type = $1 and active = true order by sort, code`,
+  return db.query<{ code: string; label: string; processCode: string | null }>(
+    `select code, label, process_code as "processCode"
+      from catalogs
+      where type = $1
+        and active = true
+      order by sort, label asc`,
     [type],
   );
 }

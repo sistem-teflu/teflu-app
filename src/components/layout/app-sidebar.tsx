@@ -20,6 +20,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarRail,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { ICONS } from './icons';
 import { NavUser, type NavUserData } from './nav-user';
@@ -32,6 +33,7 @@ interface AppSidebarProps {
 
 export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
   const groups = Array.from(new Set(modules.map((m) => m.group)));
 
   const [openMenus, setOpenMenus] = React.useState<Record<string, boolean>>(() => {
@@ -44,6 +46,15 @@ export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
     return initial;
   });
 
+  // Cierra el menú móvil automáticamente cada vez que cambia la ruta
+  React.useEffect(() => {
+    setOpenMobile(false);
+  }, [pathname, setOpenMobile]);
+
+  const closeMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
+
   const toggleMenu = (key: string) => {
     setOpenMenus((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -54,7 +65,7 @@ export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/dashboard">
+              <Link href="/dashboard" onClick={closeMobile}>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <ClipboardList className="size-4" aria-hidden />
                 </div>
@@ -104,7 +115,7 @@ export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
                               return (
                                 <SidebarMenuSubItem key={child.key}>
                                   <SidebarMenuSubButton asChild isActive={childActive}>
-                                    <Link href={child.href}>
+                                    <Link href={child.href} onClick={closeMobile}>
                                       <span>{child.label}</span>
                                     </Link>
                                   </SidebarMenuSubButton>
@@ -120,7 +131,7 @@ export function AppSidebar({ modules, user, logoutAction }: AppSidebarProps) {
                   return (
                     <SidebarMenuItem key={m.key}>
                       <SidebarMenuButton asChild tooltip={m.label} isActive={active}>
-                        <Link href={m.href}>
+                        <Link href={m.href} onClick={closeMobile}>
                           <Icon aria-hidden />
                           <span>{m.label}</span>
                         </Link>

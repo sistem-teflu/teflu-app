@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { DataTable } from '@/components/data-table/data-table';
 import { Field } from '@/components/forms/action-form';
 import { FormDialog } from '@/components/forms/form-dialog';
+import { NativeSelect } from '@/components/forms/native-select';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,19 +12,25 @@ import { requirePermission } from '@/lib/auth/dal';
 import { createCatalogAction } from '@/modules/admin/controller/actions';
 import { listCatalogItems } from '@/modules/admin/model/catalogs';
 import { CATALOG_TYPES, CATALOG_TYPE_LABELS, type CatalogType } from '@/modules/admin/model/schema';
-import { catalogColumns, type CatalogTableRow } from '@/modules/admin/views/catalog-columns';
+import { CatalogTable, type CatalogTableRow } from '@/modules/admin/views/catalog-columns';
 
 export const metadata: Metadata = { title: 'Catálogos' };
 
 /**
- * Catálogos (máquinas, procesos, turnos). Un solo tipo a la vez, elegido por ?tipo=.
- * Las opciones activas alimentan los formularios del módulo de órdenes.
+- Catálogos (máquinas, procesos, turnos). Un solo tipo a la vez, elegido por ?tipo=.
+- Las opciones activas alimentan los formularios del módulo de órdenes.
  */
 export default async function CatalogsPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   await requirePermission('catalogs:manage');
   const { tipo } = await searchParams;
   const type: CatalogType = (CATALOG_TYPES as readonly string[]).includes(tipo ?? '') ? (tipo as CatalogType) : 'maquina';
-  const items = await listCatalogItems(type);
+
+  const [items, procesos] = await Promise.all([
+    listCatalogItems(type),
+    type === 'maquina' ? listCatalogItems('proceso') : [],
+  ]);
+
+  const activeProcesos = procesos.filter((p) => p.active);
 
   const rows: CatalogTableRow[] = items.map((i) => ({
     id: i.id,
@@ -31,6 +38,7 @@ export default async function CatalogsPage({ searchParams }: { searchParams: Pro
     label: i.label,
     sort: i.sort,
     active: i.active,
+    processCode: i.processCode ?? null,
   }));
 
   return (
@@ -56,6 +64,18 @@ export default async function CatalogsPage({ searchParams }: { searchParams: Pro
             <Field label="Descripción" name="label">
               <Input id="label" name="label" required maxLength={120} />
             </Field>
+            {type === 'maquina' && (
+              <Field label="Proceso" name="processCode" hint="Define en qué módulos aparece esta máquina (ej. Doblado).">
+                <NativeSelect id="processCode" name="processCode" defaultValue="">
+                  <option value="">Sin proceso</option>
+                  {activeProcesos.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            )}
             <Field label="Orden" name="sort" hint="Número menor aparece primero.">
               <Input id="sort" name="sort" type="number" min={0} max={9999} defaultValue={items.length + 1} />
             </Field>
@@ -73,11 +93,10 @@ export default async function CatalogsPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
-      <DataTable
-        columns={catalogColumns}
+      <CatalogTable
         data={rows}
-        searchPlaceholder="Buscar código o descripción…"
-        emptyMessage="Todavía no hay elementos."
+        type={type}
+        procesos={activeProcesos.map((p) => ({ code: p.code, label: p.label }))}
       />
     </>
   );

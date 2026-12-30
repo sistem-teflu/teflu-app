@@ -34,16 +34,25 @@ export const resetPasswordSchema = z.object({
   password: passwordSchema,
 });
 
+const processCode = z
+  .string()
+  .trim()
+  .max(40, 'Máximo 40 caracteres.')
+  .optional()
+  .transform((v) => (v ? v : null));
+
 export const createCatalogSchema = z.object({
   type: z.enum(CATALOG_TYPES),
   code: z.string().trim().min(1, 'El código es obligatorio.').max(40, 'Máximo 40 caracteres.'),
   label: z.string().trim().min(1, 'La descripción es obligatoria.').max(120, 'Máximo 120 caracteres.'),
+  processCode,
   sort: z.coerce.number().int().min(0).max(9999).catch(0),
 });
 
 export const updateCatalogSchema = z.object({
   id: z.coerce.number().int().positive(),
   label: z.string().trim().min(1, 'La descripción es obligatoria.').max(120),
+  processCode,
   sort: z.coerce.number().int().min(0).max(9999).catch(0),
   active: status,
 });

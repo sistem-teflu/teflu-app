@@ -166,3 +166,15 @@ export async function listCatalog(type: string): Promise<Array<{ code: string; l
     [type],
   );
 }
+
+export async function listMachinesByProcess(processCode: string) {
+  return db.query<{ code: string; label: string }>(
+    `select code, label
+      from catalogs
+      where type = 'maquina'
+        and active = true
+        and lower(process_code) = lower($1)
+      order by sort, label asc`,
+    [processCode],
+  );
+}

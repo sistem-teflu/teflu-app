@@ -42,6 +42,7 @@ export async function createCatalogAction(_prev: ActionState, formData: FormData
     const input = parseInput(createCatalogSchema, values);
     await createCatalogItem(input);
     revalidatePath('/admin/catalogos');
+    revalidatePath('/produccion');
     return { ok: true, message: 'Elemento agregado.' };
   });
 }
@@ -51,6 +52,7 @@ export async function updateCatalogAction(_prev: ActionState, formData: FormData
     const input = parseInput(updateCatalogSchema, values);
     await updateCatalogItem(input);
     revalidatePath('/admin/catalogos');
+    revalidatePath('/produccion');
     return { ok: true, message: 'Guardado.' };
   });
 }

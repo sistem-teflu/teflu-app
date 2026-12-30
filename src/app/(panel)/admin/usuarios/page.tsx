@@ -27,6 +27,7 @@ export default async function UsersPage() {
     name: u.name,
     role: u.role,
     active: u.active,
+    avatarUrl: u.avatarUrl,
     mustChangePassword: u.mustChangePassword,
     locked: Boolean(u.lockedUntil && u.lockedUntil.getTime() > Date.now()),
     lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null,

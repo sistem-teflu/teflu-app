@@ -9,6 +9,7 @@ export interface UserRow {
   name: string;
   role: string;
   active: boolean;
+  avatarUrl: string | null;
   mustChangePassword: boolean;
   lockedUntil: Date | null;
   lastLoginAt: Date | null;
@@ -21,7 +22,8 @@ export function isUniqueViolation(error: unknown): boolean {
 
 export async function listUsers(): Promise<UserRow[]> {
   return db.query<UserRow>(
-    `select id, email, name, role, active, must_change_password as "mustChangePassword",
+    `select id, email, name, role, active, avatar_url as "avatarUrl",
+            must_change_password as "mustChangePassword",
             locked_until as "lockedUntil", last_login_at as "lastLoginAt", created_at as "createdAt"
        from users order by active desc, name`,
   );

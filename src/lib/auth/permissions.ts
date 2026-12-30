@@ -24,6 +24,16 @@ export const PERMISSIONS = [
   'production:read',
   'production:create',
   'production:delete',
+  // --- Vacaciones ---
+  'vacations:read',
+  'vacations:read_own',
+  'vacations:create',
+  'vacations:edit',
+  'vacations:approve_boss',
+  'vacations:approve_manager',
+  'vacations:approve_hr',
+  'vacations:print',
+  'vacations:manage_holidays',
   // --- Reportes ---
   'reports:read',
   // --- Administración ---
@@ -71,6 +81,21 @@ export const PERMISSION_GROUPS: readonly PermissionGroup[] = [
     ],
   },
   {
+    module: 'Vacaciones',
+    description: 'Solicitudes de vacaciones, aprobaciones de 4 niveles y días festivos.',
+    items: [
+      { key: 'vacations:read', label: 'Ver todas', description: 'Ver las solicitudes de todos los empleados' },
+      { key: 'vacations:read_own', label: 'Ver propias', description: 'Ver solo sus propias solicitudes y saldo' },
+      { key: 'vacations:create', label: 'Solicitar', description: 'Crear nuevas solicitudes de vacaciones' },
+      { key: 'vacations:edit', label: 'Editar cualquier solicitud', description: 'Modificar fechas, periodo, estado o comentarios de una solicitud' },
+      { key: 'vacations:approve_boss', label: 'Firmar Jefe de Depto.', description: 'Aprobar o rechazar en el paso de Jefe de Departamento' },
+      { key: 'vacations:approve_manager', label: 'Firmar Gerente de Área', description: 'Aprobar o rechazar en el paso de Gerente de Área' },
+      { key: 'vacations:approve_hr', label: 'Firmar Recursos Humanos', description: 'Aprobar o rechazar en el paso de Gerencia de RH' },
+      { key: 'vacations:print', label: 'Imprimir', description: 'Abrir formato de impresión Grupo ABX' },
+      { key: 'vacations:manage_holidays', label: 'Administrar festivos', description: 'Agregar o eliminar días festivos del calendario' },
+    ],
+  },
+  {
     module: 'Reportes',
     description: 'Acceso a los submódulos dentro de Reportes.',
     items: [
@@ -101,11 +126,33 @@ const DEFAULT_ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'production:read',
     'production:create',
     'production:delete',
+    'vacations:read',
+    'vacations:create',
+    'vacations:approve_boss',
+    'vacations:print',
     'reports:read',
   ],
-  tecnico: ['orders:read', 'orders:create', 'orders:execute', 'orders:print', 'production:read', 'production:create'],
-  solicitante: ['orders:read_own', 'orders:create', 'orders:edit_request', 'orders:print'],
-  consulta: ['orders:read', 'orders:print', 'reports:read'],
+  tecnico: [
+    'orders:read',
+    'orders:create',
+    'orders:execute',
+    'orders:print',
+    'production:read',
+    'production:create',
+    'vacations:read_own',
+    'vacations:create',
+    'vacations:print',
+  ],
+  solicitante: [
+    'orders:read_own',
+    'orders:create',
+    'orders:edit_request',
+    'orders:print',
+    'vacations:read_own',
+    'vacations:create',
+    'vacations:print',
+  ],
+  consulta: ['orders:read', 'orders:print', 'vacations:read', 'vacations:print', 'reports:read'],
 };
 
 export function isRole(value: string): value is Role {

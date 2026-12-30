@@ -6,11 +6,13 @@ import { ToneBadge } from '@/components/common/tone-badge';
 import { Field } from '@/components/forms/action-form';
 import { FormDialog } from '@/components/forms/form-dialog';
 import { NativeSelect } from '@/components/forms/native-select';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { isRole, ROLE_LABELS } from '@/lib/auth/permissions';
 import { formatDateTime } from '@/lib/datetime';
+import { initials } from '@/lib/strings';
 import { resetPasswordAction, updateUserAction } from '../controller/actions';
 import { RoleOptions } from './role-options';
 
@@ -20,6 +22,7 @@ export interface UserTableRow {
   name: string;
   role: string;
   active: boolean;
+  avatarUrl: string | null;
   mustChangePassword: boolean;
   locked: boolean;
   lastLoginAt: string | null;
@@ -91,7 +94,23 @@ export const userColumns: ColumnDef<UserTableRow>[] = [
     accessorKey: 'name',
     header: 'Nombre',
     meta: { label: 'Nombre' },
-    cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+    cell: ({ row }) => (
+      <div className="flex items-center gap-3">
+        <Avatar className="size-8 shrink-0">
+          {row.original.avatarUrl && (
+            <AvatarImage
+              src={row.original.avatarUrl}
+              alt={row.original.name}
+              className="object-cover"
+            />
+          )}
+          <AvatarFallback className="text-xs font-medium">
+            {initials(row.original.name)}
+          </AvatarFallback>
+        </Avatar>
+        <span className="font-medium">{row.original.name}</span>
+      </div>
+    ),
   },
   {
     accessorKey: 'email',
